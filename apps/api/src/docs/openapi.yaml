@@ -1,0 +1,468 @@
+openapi: 3.0.3
+info:
+  title: FlowSuite Multi-Tenant SaaS API
+  version: 1.0.0
+  description: |
+    Core REST API for FlowSuite, a multi-tenant SaaS workspace platform with strict
+    organization-level data isolation, RBAC (Owner, Admin, Manager, Member),
+    entitlement-based plan limits, Redis usage counters, and Stripe test-mode billing.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            status:
+              type: integer
+            details:
+              type: object
+paths:
+  /health:
+    get:
+      summary: Public health check
+      tags: [System]
+      responses:
+        '200':
+          description: API and database are healthy
+        '503':
+          description: Database connection failed
+  /auth/register:
+    post:
+      summary: Register a new user and auto-create an organization (as Owner on Free plan)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, organizationName]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                organizationName: { type: string }
+      responses:
+        '201': { description: Account and organization created with JWT tokens }
+        '409': { description: Email already registered }
+  /auth/login:
+    post:
+      summary: Login with email and password (rate limited per account)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Access and refresh tokens issued }
+        '401': { description: Invalid credentials }
+        '429': { description: Too many failed login attempts }
+  /auth/refresh:
+    post:
+      summary: Renew access token using a valid refresh token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { description: Rotated access and refresh tokens }
+        '401': { description: Invalid or revoked refresh token }
+  /auth/logout:
+    post:
+      summary: Revoke refresh token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { description: Logged out }
+  /auth/forgot-password:
+    post:
+      summary: Request a time-limited password reset token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Reset request accepted }
+  /auth/reset-password:
+    post:
+      summary: Complete password reset using reset token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        '200': { description: Password updated }
+  /auth/accept-invite:
+    post:
+      summary: Accept an organization invitation and create account
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, name, password]
+              properties:
+                token: { type: string }
+                name: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Joined organization }
+        '403': { description: Organization seat limit reached }
+  /auth/me:
+    get:
+      summary: Get authenticated user, role, organization, and effective plan entitlements
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Authenticated user profile }
+  /organization:
+    get:
+      summary: Get current organization, plan limits, and usage summary
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Organization details and usage }
+    patch:
+      summary: Update organization settings (Owner only)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Organization updated }
+    delete:
+      summary: Delete organization and all tenant data (Owner only)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Organization deleted }
+  /organization/members:
+    get:
+      summary: List organization members and pending invitations
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Members list }
+  /organization/invitations:
+    post:
+      summary: Invite a new member by email (Owner/Admin; enforces seat limit)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Invitation created }
+        '403': { description: Seat limit reached or insufficient role }
+  /organization/invitations/{invitationId}:
+    delete:
+      summary: Revoke a pending invitation (Owner/Admin)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: invitationId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Invitation revoked }
+  /organization/members/{userId}/role:
+    patch:
+      summary: Change a member role (Owner only; writes audit log)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Role updated }
+  /organization/members/{userId}:
+    delete:
+      summary: Remove a member from the organization (Owner/Admin; writes audit log)
+      tags: [Organization]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Member removed }
+  /projects:
+    get:
+      summary: List projects scoped to organization (Members see assigned projects only)
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        '200': { description: Paginated project list }
+    post:
+      summary: Create a project (Owner/Admin/Manager; enforces project limit)
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Project created }
+        '403': { description: Project limit reached or insufficient role }
+  /projects/{id}:
+    get:
+      summary: Get single project by ID (tenant isolated)
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Project details }
+    patch:
+      summary: Update a project (Owner/Admin/Manager)
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Project updated }
+    delete:
+      summary: Delete a project (Owner/Admin)
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Project deleted }
+  /projects/{id}/members:
+    post:
+      summary: Assign an organization member to a project
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '201': { description: Member assigned }
+  /projects/{id}/members/{userId}:
+    delete:
+      summary: Unassign a member from a project
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Member unassigned }
+  /tasks:
+    get:
+      summary: List tasks scoped to organization (Members see assigned tasks only)
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated task list }
+    post:
+      summary: Create and assign a task (Owner/Admin/Manager)
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Task created }
+  /tasks/{id}:
+    get:
+      summary: Get single task by ID
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Task details }
+    patch:
+      summary: Update task (Members can only update status on tasks assigned to them)
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Task updated }
+    delete:
+      summary: Delete task (Owner/Admin/Manager)
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Task deleted }
+  /customers:
+    get:
+      summary: List customer records (Owner/Admin/Manager)
+      tags: [Customers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated customers list }
+    post:
+      summary: Create a customer record (Owner/Admin/Manager)
+      tags: [Customers]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Customer created }
+  /customers/{id}:
+    get:
+      summary: Get customer by ID
+      tags: [Customers]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Customer details }
+    patch:
+      summary: Update customer record
+      tags: [Customers]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Customer updated }
+    delete:
+      summary: Delete customer record
+      tags: [Customers]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Customer deleted }
+  /audit-logs:
+    get:
+      summary: Paginated filterable audit log (Owner/Admin only)
+      tags: [Audit & Analytics]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Audit log entries }
+  /analytics/overview:
+    get:
+      summary: Usage and workspace analytics overview (Owner/Admin/Manager)
+      tags: [Audit & Analytics]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Usage metrics and plan entitlements }
+  /billing/plans:
+    get:
+      summary: List available subscription plans from database configuration
+      tags: [Billing]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Plans list }
+  /billing/subscription:
+    get:
+      summary: Get organization subscription state and effective plan
+      tags: [Billing]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Subscription status }
+  /billing/checkout:
+    post:
+      summary: Create a Stripe test-mode Checkout session for plan upgrade (Owner only)
+      tags: [Billing]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Stripe Checkout URL }
+  /billing/cancel:
+    post:
+      summary: Cancel paid subscription at period end (Owner only)
+      tags: [Billing]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Subscription marked as CANCELLED }
+  /billing/invoices:
+    get:
+      summary: List past invoices for organization (Owner only)
+      tags: [Billing]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Invoices list }
+  /billing/webhook:
+    post:
+      summary: Stripe webhook receiver (verifies stripe-signature)
+      tags: [Billing]
+      responses:
+        '200': { description: Event processed }

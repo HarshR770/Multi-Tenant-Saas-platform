@@ -1,0 +1,20 @@
+{
+  "name": "flowsuite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FlowSuite - Multi-Tenant SaaS Workspace Platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "test": "npm --workspace=apps/api test",
+    "test:coverage": "npm --workspace=apps/api run test:coverage",
+    "lint": "npm --workspace=apps/api run lint && npm --workspace=apps/web run lint",
+    "db:migrate": "npm --workspace=apps/api run db:migrate",
+    "db:seed": "npm --workspace=apps/api run db:seed"
+  }
+}

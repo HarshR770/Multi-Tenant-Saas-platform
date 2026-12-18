@@ -1,0 +1,48 @@
+name: FlowSuite CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend Lint, Test & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci || npm install
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: Type-check backend
+        run: npm run lint
+      - name: Run unit and tenant-isolation integration tests with coverage
+        run: npm run test:coverage
+      - name: Build backend
+        run: npm run build
+
+  frontend:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci || npm install
+      - name: Type-check and build frontend
+        run: npm run build
