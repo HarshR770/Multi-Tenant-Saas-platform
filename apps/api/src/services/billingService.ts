@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../lib/errors.js';
 import { recordAuditLog } from './auditService.js';
+import { invalidateOrganizationPlanCache } from './entitlementService.js';
 
 let stripeInstance: Stripe | null = null;
 
@@ -77,7 +78,7 @@ export async function createPlanCheckoutSession(organizationId: string, planCode
         price_data: {
           currency: 'inr',
           product_data: {
-            name: `PrismFlow ${targetPlan.name} Plan`,
+            name: `Zentra ${targetPlan.name} Plan`,
             description: `${targetPlan.seatLimit} seats, ${
               targetPlan.projectLimit ?? 'Unlimited'
             } projects, ${targetPlan.apiRequestLimit.toLocaleString()} API requests/mo`,
@@ -185,6 +186,8 @@ export async function processStripeWebhookEvent(event: Stripe.Event): Promise<vo
         });
       });
 
+      await invalidateOrganizationPlanCache(org.id);
+
       await recordAuditLog({
         organizationId: org.id,
         actorId: session.metadata?.actorId ?? null,
@@ -262,6 +265,8 @@ export async function processStripeWebhookEvent(event: Stripe.Event): Promise<vo
         },
       });
 
+      await invalidateOrganizationPlanCache(org.id);
+
       await recordAuditLog({
         organizationId: org.id,
         actorEmail: 'stripe-webhook@flowsuite.local',
@@ -298,6 +303,8 @@ export async function processStripeWebhookEvent(event: Stripe.Event): Promise<vo
           },
         }),
       ]);
+
+      await invalidateOrganizationPlanCache(org.id);
 
       await recordAuditLog({
         organizationId: org.id,

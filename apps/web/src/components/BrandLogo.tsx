@@ -6,7 +6,7 @@ export function BrandLogo({
   subtitle?: string;
 }) {
   const titleColor = variant === 'dark' ? 'text-white' : 'text-slate-900';
-  const subColor = variant === 'dark' ? 'text-purple-300/80' : 'text-slate-500';
+  const subColor = variant === 'dark' ? 'text-fuchsia-200/80' : 'text-purple-700/75';
 
   return (
     <div className="flex items-center gap-3">
@@ -14,34 +14,26 @@ export function BrandLogo({
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 64 64"
         fill="none"
-        className="h-9 w-9 shrink-0 drop-shadow-sm"
+        className="h-9 w-9 shrink-0 drop-shadow-md"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="pf-logo-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <linearGradient id="zt-logo-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#9333EA" />
-            <stop offset="100%" stopColor="#6D28D9" />
+            <stop offset="55%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#C026D3" />
+          </linearGradient>
+          <linearGradient id="zt-logo-shine" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#F3E8FF" />
           </linearGradient>
         </defs>
-        <rect width="64" height="64" rx="16" fill="url(#pf-logo-grad)" />
-        <path d="M32 13L49 23L32 33L15 23L32 13Z" fill="#FFFFFF" />
-        <path
-          d="M15 31L32 41L49 31"
-          stroke="#E9D5FF"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M15 41L32 51L49 41"
-          stroke="#C4B5FD"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <rect width="64" height="64" rx="16" fill="url(#zt-logo-bg)" />
+        <path d="M18 18H46L41 26H29.5L46 46H18L23 38H34.5L18 18Z" fill="url(#zt-logo-shine)" />
+        <circle cx="47" cy="18" r="3.5" fill="#F0ABFC" />
       </svg>
       <div>
-        <div className={`font-bold tracking-tight leading-tight ${titleColor}`}>PrismFlow</div>
+        <div className={`font-bold tracking-tight leading-tight text-lg ${titleColor}`}>Zentra</div>
         {subtitle && <div className={`text-xs ${subColor}`}>{subtitle}</div>}
       </div>
     </div>

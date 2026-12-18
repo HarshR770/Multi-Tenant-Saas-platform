@@ -6,6 +6,7 @@ let redisAvailable = false;
 
 // In-memory fallback used during unit tests or if Redis is temporarily unreachable
 const memoryCounters = new Map<string, { value: number; expiresAt: number | null }>();
+const memoryJsonCache = new Map<string, { json: string; expiresAt: number | null }>();
 
 export function getRedisClient(): Redis | null {
   if (process.env.NODE_ENV === 'test' || process.env.DISABLE_REDIS === 'true') {
@@ -102,6 +103,55 @@ export async function resetCounter(key: string): Promise<void> {
   memoryCounters.delete(key);
 }
 
+export async function getCachedJson<T>(key: string): Promise<T | null> {
+  const client = getRedisClient();
+  if (client && redisAvailable) {
+    try {
+      const raw = await client.get(key);
+      return raw ? (JSON.parse(raw) as T) : null;
+    } catch {
+      // Fall back to memory
+    }
+  }
+  const now = Date.now();
+  const entry = memoryJsonCache.get(key);
+  if (!entry || (entry.expiresAt !== null && entry.expiresAt <= now)) {
+    memoryJsonCache.delete(key);
+    return null;
+  }
+  return JSON.parse(entry.json) as T;
+}
+
+export async function setCachedJson(key: string, value: unknown, ttlSeconds = 60): Promise<void> {
+  const json = JSON.stringify(value);
+  const client = getRedisClient();
+  if (client && redisAvailable) {
+    try {
+      await client.set(key, json, 'EX', ttlSeconds);
+      return;
+    } catch {
+      // Fall back to memory
+    }
+  }
+  memoryJsonCache.set(key, {
+    json,
+    expiresAt: ttlSeconds > 0 ? Date.now() + ttlSeconds * 1000 : null,
+  });
+}
+
+export async function deleteCacheKey(key: string): Promise<void> {
+  const client = getRedisClient();
+  if (client && redisAvailable) {
+    try {
+      await client.del(key);
+    } catch {
+      // Ignore
+    }
+  }
+  memoryJsonCache.delete(key);
+}
+
 export function clearMemoryCounters(): void {
   memoryCounters.clear();
+  memoryJsonCache.clear();
 }

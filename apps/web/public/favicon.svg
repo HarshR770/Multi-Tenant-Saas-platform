@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="pf-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="zt-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#9333EA"/>
-      <stop offset="100%" stop-color="#6D28D9"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="zt-shine" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F3E8FF"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#pf-grad)"/>
-  <path d="M32 13L49 23L32 33L15 23L32 13Z" fill="#FFFFFF"/>
-  <path d="M15 31L32 41L49 31" stroke="#E9D5FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M15 41L32 51L49 41" stroke="#C4B5FD" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="16" fill="url(#zt-bg)"/>
+  <path d="M18 18H46L41 26H29.5L46 46H18L23 38H34.5L18 18Z" fill="url(#zt-shine)"/>
+  <circle cx="47" cy="18" r="3.5" fill="#F0ABFC"/>
 </svg>

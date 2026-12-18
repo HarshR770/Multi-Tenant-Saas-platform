@@ -24,3 +24,12 @@ export const env = {
     process.env.STRIPE_PRICE_PROFESSIONAL || 'price_professional_placeholder',
   stripeMockMode: process.env.STRIPE_MOCK_MODE === 'true',
 };
+
+if (
+  env.nodeEnv === 'production' &&
+  (env.jwtAccessSecret.includes('change_me') || env.jwtRefreshSecret.includes('change_me'))
+) {
+  console.warn(
+    'SECURITY WARNING: Default JWT signing secrets detected in production. Set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET env vars.'
+  );
+}

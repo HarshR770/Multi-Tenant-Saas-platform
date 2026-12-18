@@ -1,6 +1,6 @@
-# PrismFlow — Multi-Tenant SaaS Workspace Platform
+# Zentra — Multi-Tenant SaaS Workspace Platform
 
-> Implementation of the **FlowSuite Core Module PRD** built with React, TypeScript, Express, PostgreSQL (Prisma), Redis (BullMQ), and Stripe (test mode + sandbox simulator).
+> Built for the **FlowSuite Multi-Tenant SaaS Core PRD** with React, TypeScript, Express, PostgreSQL (Prisma), Redis (BullMQ), and Stripe (test mode + sandbox simulator).
 
 ## Features
 - **Authentication & Security**: Bcrypt-hashed passwords, JWT access + rotating refresh tokens, password reset flow, and Redis-backed per-account failed login rate limiting.

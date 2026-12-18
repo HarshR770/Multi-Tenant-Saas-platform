@@ -1,7 +1,14 @@
 import { Plan, Subscription, SubscriptionStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../lib/errors.js';
-import { getCounterValue, getCurrentPeriodMonth, incrementCounterWithTtl } from '../lib/redis.js';
+import {
+  deleteCacheKey,
+  getCachedJson,
+  getCounterValue,
+  getCurrentPeriodMonth,
+  incrementCounterWithTtl,
+  setCachedJson,
+} from '../lib/redis.js';
 
 export type EntitlementKey = 'CORE_WORKSPACE' | 'PRIORITY_SUPPORT' | 'ADVANCED_ANALYTICS';
 
@@ -58,7 +65,20 @@ export function hasEntitlement(plan: Pick<Plan, 'entitlements'>, entitlement: En
   return list.includes(entitlement);
 }
 
+function orgPlanCacheKey(organizationId: string) {
+  return `cache:org:plan:${organizationId}`;
+}
+
+export async function invalidateOrganizationPlanCache(organizationId: string): Promise<void> {
+  await deleteCacheKey(orgPlanCacheKey(organizationId));
+}
+
 export async function getOrganizationEffectivePlan(organizationId: string): Promise<EffectivePlanResult> {
+  const cached = await getCachedJson<EffectivePlanResult>(orgPlanCacheKey(organizationId));
+  if (cached) {
+    return cached;
+  }
+
   const [org, freePlan] = await Promise.all([
     prisma.organization.findUnique({
       where: { id: organizationId },
@@ -74,7 +94,9 @@ export async function getOrganizationEffectivePlan(organizationId: string): Prom
     throw new AppError(500, 'PLANS_NOT_SEEDED', 'Default Free plan is missing. Run database seed.');
   }
 
-  return resolveEffectivePlan(org.plan, org.subscription, freePlan);
+  const resolved = resolveEffectivePlan(org.plan, org.subscription, freePlan);
+  await setCachedJson(orgPlanCacheKey(organizationId), resolved, 60);
+  return resolved;
 }
 
 function nextUpgradeSuggestion(currentCode: string): string {

@@ -44,7 +44,7 @@ export function MockCheckoutPage() {
             STRIPE TEST MODE SANDBOX
           </span>
           <h1 className="text-xl font-bold text-slate-900 mt-2">
-            PrismFlow {planCode === 'PROFESSIONAL' ? 'Professional' : 'Starter'} Plan
+            Zentra {planCode === 'PROFESSIONAL' ? 'Professional' : 'Starter'} Plan
           </h1>
           <p className="text-sm text-slate-500">Monthly recurring subscription • {amount}/month</p>
         </div>

@@ -13,7 +13,10 @@ import {
   processStripeWebhookEvent,
 } from '../services/billingService.js';
 import { recordAuditLog } from '../services/auditService.js';
-import { getOrganizationEffectivePlan } from '../services/entitlementService.js';
+import {
+  getOrganizationEffectivePlan,
+  invalidateOrganizationPlanCache,
+} from '../services/entitlementService.js';
 
 const router = Router();
 
@@ -126,6 +129,8 @@ router.post('/cancel', authenticate, requireRole(Role.OWNER), async (req, res, n
         cancelAtPeriodEnd: true,
       },
     });
+
+    await invalidateOrganizationPlanCache(auth.organizationId);
 
     await recordAuditLog({
       organizationId: auth.organizationId,
