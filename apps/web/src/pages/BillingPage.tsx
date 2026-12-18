@@ -68,9 +68,9 @@ export function BillingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Subscription & Billing</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Subscription &amp; Billing</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Current Plan: <span className="font-semibold text-slate-800">{activePlan?.name}</span>{' '}
+            Current Plan: <span className="font-semibold text-purple-700">{activePlan?.name}</span>{' '}
             ({subscriptionStatus || 'ACTIVE'})
           </p>
         </div>
@@ -87,8 +87,14 @@ export function BillingPage() {
 
       {checkoutState === 'success' && (
         <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900">
-          Stripe checkout completed! Your new limits activate as soon as the Stripe webhook is
-          processed.
+          Checkout completed! Your new plan limits and entitlements are now active.
+        </div>
+      )}
+
+      {checkoutState === 'failed' && (
+        <div className="rounded-xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900">
+          Payment failed simulation recorded. Your subscription moved to <strong>PAST_DUE</strong>{' '}
+          with a 7-day grace period before reverting to Free limits.
         </div>
       )}
 
@@ -105,7 +111,7 @@ export function BillingPage() {
       )}
 
       {!plansData?.stripeConfigured && plansData?.stripeMockMode && (
-        <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-sm text-indigo-900">
+        <div className="rounded-xl bg-purple-50 border border-purple-200 p-4 text-sm text-purple-900">
           Running in <strong>Stripe Test-Mode Sandbox Simulator</strong> (
           <code className="font-mono text-xs">STRIPE_MOCK_MODE=true</code>). Upgrading runs through
           our simulated Stripe checkout &amp; webhook processor immediately.
@@ -121,14 +127,14 @@ export function BillingPage() {
             <div
               key={p.code}
               className={`bg-white rounded-2xl border p-6 shadow-sm flex flex-col justify-between ${
-                isCurrent ? 'border-indigo-600 ring-2 ring-indigo-600/20' : 'border-slate-200'
+                isCurrent ? 'border-purple-600 ring-2 ring-purple-600/20' : 'border-purple-100'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
                   {isCurrent && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
                       Current
                     </span>
                   )}
@@ -139,19 +145,19 @@ export function BillingPage() {
                 </div>
                 <ul className="mt-5 space-y-2.5 text-sm text-slate-600">
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-purple-600" />
                     Up to {p.seatLimit} team seats
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-purple-600" />
                     {p.projectLimit === null ? 'Unlimited projects' : `Up to ${p.projectLimit} projects`}
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-purple-600" />
                     {p.apiRequestLimit.toLocaleString()} API requests / month
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-purple-600" />
                     {p.entitlements.includes('ADVANCED_ANALYTICS')
                       ? 'Advanced Analytics included'
                       : 'Standard workspace analytics'}
@@ -163,7 +169,7 @@ export function BillingPage() {
                 {isCurrent ? (
                   <button
                     disabled
-                    className="w-full py-2.5 rounded-lg bg-slate-100 text-slate-500 text-sm font-semibold"
+                    className="w-full py-2.5 rounded-lg bg-purple-50 text-purple-500 text-sm font-semibold"
                   >
                     Active Plan
                   </button>
@@ -178,7 +184,7 @@ export function BillingPage() {
                   <button
                     onClick={() => checkoutMutation.mutate(p.code)}
                     disabled={checkoutMutation.isPending}
-                    className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 inline-flex items-center justify-center gap-2"
+                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700 inline-flex items-center justify-center gap-2"
                   >
                     <CreditCard className="h-4 w-4" />
                     Upgrade to {p.name}
@@ -195,12 +201,12 @@ export function BillingPage() {
       </div>
 
       {isOwner && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 font-semibold text-sm text-slate-800">
+        <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-x-auto">
+          <div className="px-5 py-3.5 border-b border-purple-100 font-semibold text-sm text-slate-800">
             Invoice History (Stripe Test Mode)
           </div>
           <table className="w-full text-left border-collapse">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="bg-purple-50/50 border-b border-purple-100 text-xs uppercase text-purple-800/70">
               <tr>
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Plan</th>
@@ -217,7 +223,7 @@ export function BillingPage() {
                   <td className="py-3 px-4 font-medium text-slate-900">{inv.planCode}</td>
                   <td className="py-3 px-4 text-slate-700">₹{(inv.amountPaid / 100).toFixed(2)}</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
                       {inv.status}
                     </span>
                   </td>

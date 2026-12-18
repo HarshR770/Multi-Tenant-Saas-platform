@@ -77,7 +77,7 @@ export async function createPlanCheckoutSession(organizationId: string, planCode
         price_data: {
           currency: 'inr',
           product_data: {
-            name: `FlowSuite ${targetPlan.name} Plan`,
+            name: `PrismFlow ${targetPlan.name} Plan`,
             description: `${targetPlan.seatLimit} seats, ${
               targetPlan.projectLimit ?? 'Unlimited'
             } projects, ${targetPlan.apiRequestLimit.toLocaleString()} API requests/mo`,

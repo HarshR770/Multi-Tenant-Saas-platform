@@ -34,6 +34,8 @@ router.get('/', async (req, res, next) => {
     const auth = req.auth!;
     const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
     const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
+    const assigneeIdQuery =
+      typeof req.query.assigneeId === 'string' ? req.query.assigneeId : undefined;
     const status =
       req.query.status === TaskStatus.TODO ||
       req.query.status === TaskStatus.IN_PROGRESS ||
@@ -46,7 +48,11 @@ router.get('/', async (req, res, next) => {
       ...(projectId ? { projectId } : {}),
       ...(status ? { status } : {}),
       // FR-23: Members see only tasks assigned to them
-      ...(auth.role === Role.MEMBER ? { assigneeId: auth.userId } : {}),
+      ...(auth.role === Role.MEMBER
+        ? { assigneeId: auth.userId }
+        : assigneeIdQuery
+        ? { assigneeId: assigneeIdQuery }
+        : {}),
     };
 
     const [items, total] = await Promise.all([
@@ -203,13 +209,31 @@ router.patch('/:id', validateBody(updateTaskSchema), async (req, res, next) => {
       data.dueDate = req.body.dueDate ? new Date(req.body.dueDate) : null;
     }
 
-    const task = await prisma.task.update({
-      where: { id: existing.id },
-      data,
-      include: {
-        project: { select: { id: true, name: true } },
-        assignee: { select: { id: true, name: true, email: true } },
-      },
+    const task = await prisma.$transaction(async (tx) => {
+      const updated = await tx.task.update({
+        where: { id: existing.id },
+        data,
+        include: {
+          project: { select: { id: true, name: true } },
+          assignee: { select: { id: true, name: true, email: true } },
+        },
+      });
+
+      if (req.body.assigneeId) {
+        await tx.projectMember.upsert({
+          where: {
+            projectId_userId: { projectId: existing.projectId, userId: req.body.assigneeId },
+          },
+          update: {},
+          create: {
+            organizationId: auth.organizationId,
+            projectId: existing.projectId,
+            userId: req.body.assigneeId,
+          },
+        });
+      }
+
+      return updated;
     });
 
     res.json({ task });

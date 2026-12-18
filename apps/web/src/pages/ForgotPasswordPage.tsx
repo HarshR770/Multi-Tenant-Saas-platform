@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, ApiClientError } from '../lib/api';
+import { BrandLogo } from '../components/BrandLogo';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -50,9 +51,10 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Reset Password</h1>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-violet-100 px-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg shadow-purple-950/5 border border-purple-100 p-8">
+        <BrandLogo />
+        <h1 className="text-2xl font-bold text-slate-900 mt-5 mb-2">Reset Password</h1>
         {error && (
           <div className="mb-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm">
             {error}
@@ -68,12 +70,12 @@ export function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+              className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700"
             >
               {loading ? 'Sending...' : 'Request Reset Token'}
             </button>
@@ -83,7 +85,7 @@ export function ForgotPasswordPage() {
         {step === 'confirm' && (
           <form onSubmit={confirmReset} className="space-y-4">
             {devTokenHint && (
-              <div className="rounded-lg bg-indigo-50 border border-indigo-200 p-3 text-xs text-indigo-800 break-all">
+              <div className="rounded-lg bg-purple-50 border border-purple-200 p-3 text-xs text-purple-900 break-all">
                 Dev mode reset token prefilled: <span className="font-mono">{devTokenHint}</span>
               </div>
             )}
@@ -94,7 +96,7 @@ export function ForgotPasswordPage() {
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
             <div>
@@ -105,13 +107,13 @@ export function ForgotPasswordPage() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+              className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700"
             >
               {loading ? 'Updating...' : 'Set New Password'}
             </button>
@@ -125,7 +127,7 @@ export function ForgotPasswordPage() {
             </p>
             <Link
               to="/login"
-              className="block text-center w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold"
+              className="block text-center w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold"
             >
               Back to Sign in
             </Link>
@@ -133,7 +135,7 @@ export function ForgotPasswordPage() {
         )}
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          <Link to="/login" className="text-indigo-600 hover:underline">
+          <Link to="/login" className="text-purple-600 hover:underline">
             Return to login
           </Link>
         </p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Trash2, UserPlus } from 'lucide-react';
+import { Building2, Copy, Trash2, UserPlus } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Role } from '../types';
@@ -22,14 +22,17 @@ interface Invitation {
 }
 
 export function TeamPage() {
-  const { user } = useAuth();
+  const { user, organization, refreshMe, logout } = useAuth();
   const queryClient = useQueryClient();
   const canInvite = user && ['OWNER', 'ADMIN'].includes(user.role);
   const isOwner = user?.role === 'OWNER';
 
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('MEMBER');
+  const [orgName, setOrgName] = useState(organization?.name || '');
+  const [confirmDeleteOrg, setConfirmDeleteOrg] = useState(false);
   const [lastInviteLink, setLastInviteLink] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
 
   const { data } = useQuery({
@@ -85,16 +88,42 @@ export function TeamPage() {
     onError: (err) => setError(err),
   });
 
+  const renameOrgMutation = useMutation({
+    mutationFn: (name: string) =>
+      apiFetch('/organization', { method: 'PATCH', body: JSON.stringify({ name }) }),
+    onSuccess: async () => {
+      setError(null);
+      setSuccessMsg('Organization name updated.');
+      await refreshMe();
+      void queryClient.invalidateQueries({ queryKey: ['organization-summary'] });
+    },
+    onError: (err) => setError(err),
+  });
+
+  const deleteOrgMutation = useMutation({
+    mutationFn: () => apiFetch('/organization', { method: 'DELETE' }),
+    onSuccess: async () => {
+      await logout();
+    },
+    onError: (err) => setError(err),
+  });
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Team & Role Management</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Team &amp; Workspace Settings</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Invite teammates and enforce organization role permissions
+          Invite teammates, manage organization roles, and configure workspace settings
         </p>
       </div>
 
       <PlanLimitBanner error={error} />
+
+      {successMsg && (
+        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+          {successMsg}
+        </div>
+      )}
 
       {lastInviteLink && (
         <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-center justify-between gap-4">
@@ -117,7 +146,7 @@ export function TeamPage() {
             e.preventDefault();
             inviteMutation.mutate({ email, role });
           }}
-          className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
+          className="bg-white rounded-2xl border border-purple-100 p-5 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
         >
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -129,7 +158,7 @@ export function TeamPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="teammate@acme.io"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
           <div>
@@ -137,7 +166,7 @@ export function TeamPage() {
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as Role)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
               <option value="ADMIN">Admin</option>
               <option value="MANAGER">Manager</option>
@@ -147,7 +176,7 @@ export function TeamPage() {
           <button
             type="submit"
             disabled={inviteMutation.isPending}
-            className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+            className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700"
           >
             <UserPlus className="h-4 w-4" />
             Invite Member
@@ -155,12 +184,12 @@ export function TeamPage() {
         </form>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 font-semibold text-sm text-slate-800">
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-x-auto">
+        <div className="px-5 py-3.5 border-b border-purple-100 font-semibold text-sm text-slate-800">
           Active Members ({data?.members.length ?? 0})
         </div>
         <table className="w-full text-left border-collapse">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+          <thead className="bg-purple-50/50 border-b border-purple-100 text-xs uppercase text-purple-800/70">
             <tr>
               <th className="py-3 px-4">Name</th>
               <th className="py-3 px-4">Email</th>
@@ -183,7 +212,7 @@ export function TeamPage() {
                           nextRole: e.target.value as Role,
                         })
                       }
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium bg-white"
+                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium bg-white focus:ring-2 focus:ring-purple-500"
                     >
                       <option value="OWNER">OWNER</option>
                       <option value="ADMIN">ADMIN</option>
@@ -191,7 +220,7 @@ export function TeamPage() {
                       <option value="MEMBER">MEMBER</option>
                     </select>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-800">
                       {m.role}
                     </span>
                   )}
@@ -216,8 +245,8 @@ export function TeamPage() {
       </div>
 
       {canInvite && data && data.invitations.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 font-semibold text-sm text-slate-800">
+        <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-purple-100 font-semibold text-sm text-slate-800">
             Pending Invitations
           </div>
           <div className="divide-y divide-slate-100">
@@ -225,7 +254,7 @@ export function TeamPage() {
               <div key={inv.id} className="px-5 py-3 flex items-center justify-between text-sm">
                 <div>
                   <span className="font-medium text-slate-900">{inv.email}</span>
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">
                     {inv.role}
                   </span>
                 </div>
@@ -236,7 +265,7 @@ export function TeamPage() {
                         `${window.location.origin}/accept-invite?token=${inv.token}`
                       )
                     }
-                    className="text-xs text-indigo-600 hover:underline"
+                    className="text-xs text-purple-600 hover:underline font-medium"
                   >
                     Copy Link
                   </button>
@@ -249,6 +278,80 @@ export function TeamPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {isOwner && (
+        <div className="bg-white rounded-2xl border border-purple-100 p-6 shadow-sm space-y-5">
+          <div className="flex items-center gap-2 font-semibold text-slate-900">
+            <Building2 className="h-4 w-4 text-purple-600" />
+            Organization Settings (Owner Only)
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              renameOrgMutation.mutate(orgName);
+            }}
+            className="flex flex-wrap gap-3 items-end"
+          >
+            <div className="flex-1 min-w-[220px]">
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Organization Name
+              </label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={renameOrgMutation.isPending}
+              className="px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700"
+            >
+              Save Name
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-semibold text-rose-700">Danger Zone</div>
+              <p className="text-xs text-slate-500">
+                Permanently delete this organization and all its projects, tasks, and customers.
+              </p>
+            </div>
+            {!confirmDeleteOrg ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteOrg(true)}
+                className="px-4 py-2 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50"
+              >
+                Delete Organization
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => deleteOrgMutation.mutate()}
+                  disabled={deleteOrgMutation.isPending}
+                  className="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
+                >
+                  Confirm Delete Forever
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteOrg(false)}
+                  className="px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

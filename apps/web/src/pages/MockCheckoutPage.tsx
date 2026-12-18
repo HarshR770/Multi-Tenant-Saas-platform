@@ -37,18 +37,18 @@ export function MockCheckoutPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-6">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div className="max-w-lg mx-auto bg-white rounded-2xl border border-purple-100 shadow-sm p-8 space-y-6">
+      <div className="flex items-center justify-between border-b border-purple-100 pb-4">
         <div>
-          <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
             STRIPE TEST MODE SANDBOX
           </span>
           <h1 className="text-xl font-bold text-slate-900 mt-2">
-            FlowSuite {planCode === 'PROFESSIONAL' ? 'Professional' : 'Starter'} Plan
+            PrismFlow {planCode === 'PROFESSIONAL' ? 'Professional' : 'Starter'} Plan
           </h1>
           <p className="text-sm text-slate-500">Monthly recurring subscription • {amount}/month</p>
         </div>
-        <CreditCard className="h-8 w-8 text-indigo-600" />
+        <CreditCard className="h-8 w-8 text-purple-600" />
       </div>
 
       {error && (
@@ -57,7 +57,7 @@ export function MockCheckoutPage() {
         </div>
       )}
 
-      <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm">
+      <div className="rounded-xl bg-purple-50/50 border border-purple-100 p-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-slate-500">Test Card</span>
           <span className="font-mono text-slate-900">4242 •••• •••• 4242</span>
@@ -72,7 +72,7 @@ export function MockCheckoutPage() {
         <button
           onClick={() => void triggerOutcome('success')}
           disabled={loading}
-          className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700 disabled:opacity-60 inline-flex items-center justify-center gap-2"
         >
           <ShieldCheck className="h-4 w-4" />
           {loading ? 'Processing webhook...' : `Pay ${amount} (Simulate Successful Webhook)`}

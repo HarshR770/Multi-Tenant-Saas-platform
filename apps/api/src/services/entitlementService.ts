@@ -87,7 +87,10 @@ function nextUpgradeSuggestion(currentCode: string): string {
   return 'Contact support to increase your enterprise quota.';
 }
 
-export async function assertSeatLimitAvailable(organizationId: string): Promise<void> {
+export async function assertSeatLimitAvailable(
+  organizationId: string,
+  excludeInvitationId?: string
+): Promise<void> {
   const [{ plan }, memberCount, pendingInviteCount] = await Promise.all([
     getOrganizationEffectivePlan(organizationId),
     prisma.membership.count({ where: { organizationId } }),
@@ -96,6 +99,7 @@ export async function assertSeatLimitAvailable(organizationId: string): Promise<
         organizationId,
         acceptedAt: null,
         expiresAt: { gt: new Date() },
+        ...(excludeInvitationId ? { id: { not: excludeInvitationId } } : {}),
       },
     }),
   ]);

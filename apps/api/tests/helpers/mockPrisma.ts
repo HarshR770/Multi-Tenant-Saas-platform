@@ -96,6 +96,9 @@ export function createInMemoryDb() {
         if ('in' in v && !(v as any).in.includes(row[k])) {
           return false;
         }
+        if ('not' in v && row[k] === (v as any).not) {
+          return false;
+        }
         if ('contains' in v) {
           const hay = String(row[k] ?? '').toLowerCase();
           const needle = String((v as any).contains).toLowerCase();
@@ -226,6 +229,11 @@ export function createInMemoryDb() {
         const user = db.users.find((u) => u.id === where.id);
         Object.assign(user, data, { updatedAt: new Date() });
         return user;
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = db.users.length;
+        db.users = db.users.filter((u) => !matchWhere(u, where));
+        return { count: before - db.users.length };
       },
     },
     membership: {

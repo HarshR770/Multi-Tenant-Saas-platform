@@ -547,4 +547,105 @@ describe('FlowSuite API Integration: Auth, Multi-Tenancy, RBAC & Billing Limits'
 
     expect((await request(app).get('/api/v1/does-not-exist')).status).toBe(404);
   });
+
+  it('enforces project archival limit release, member assignment scoping, and owner-only org deletion', async () => {
+    const reg = await request(app).post('/api/v1/auth/register').send({
+      name: 'Owner Edge',
+      email: 'edge@prismflow.io',
+      password: 'Password123!',
+      organizationName: 'Edge Org',
+    });
+    const ownerToken = reg.body.accessToken;
+
+    // Invite an Admin and a Member
+    const invAdmin = await request(app)
+      .post('/api/v1/organization/invitations')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ email: 'admin@prismflow.io', role: 'ADMIN' });
+    const adminRes = await request(app).post('/api/v1/auth/accept-invite').send({
+      token: invAdmin.body.invitation.token,
+      name: 'Edge Admin',
+      password: 'Password123!',
+    });
+    const adminToken = adminRes.body.accessToken;
+
+    const invMember = await request(app)
+      .post('/api/v1/organization/invitations')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ email: 'member@prismflow.io', role: 'MEMBER' });
+    const memberRes = await request(app).post('/api/v1/auth/accept-invite').send({
+      token: invMember.body.invitation.token,
+      name: 'Edge Member',
+      password: 'Password123!',
+    });
+    const memberToken = memberRes.body.accessToken;
+    const memberId = memberRes.body.user.id;
+
+    // Create 2 projects on Free plan, archive 1 -> 3rd project succeeds
+    const p1 = await request(app)
+      .post('/api/v1/projects')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Project One' });
+    const p2 = await request(app)
+      .post('/api/v1/projects')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Project Two' });
+    expect(p1.status).toBe(201);
+    expect(p2.status).toBe(201);
+
+    // Member cannot view unassigned project or task
+    expect(
+      (await request(app).get(`/api/v1/projects/${p1.body.project.id}`).set('Authorization', `Bearer ${memberToken}`))
+        .status
+    ).toBe(403);
+
+    const t1 = await request(app)
+      .post('/api/v1/tasks')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ projectId: p1.body.project.id, title: 'Unassigned Task' });
+    expect(
+      (await request(app).get(`/api/v1/tasks/${t1.body.task.id}`).set('Authorization', `Bearer ${memberToken}`))
+        .status
+    ).toBe(403);
+
+    // Reassign task via PATCH -> Member automatically gets project & task visibility
+    const reassign = await request(app)
+      .patch(`/api/v1/tasks/${t1.body.task.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ assigneeId: memberId });
+    expect(reassign.status).toBe(200);
+    expect(
+      (await request(app).get(`/api/v1/projects/${p1.body.project.id}`).set('Authorization', `Bearer ${memberToken}`))
+        .status
+    ).toBe(200);
+
+    // Archive p2 -> frees active slot for p3
+    await request(app)
+      .patch(`/api/v1/projects/${p2.body.project.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'ARCHIVED' });
+    const p3 = await request(app)
+      .post('/api/v1/projects')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Project Three' });
+    expect(p3.status).toBe(201);
+
+    // Admin cannot rename or delete organization; Owner can delete organization
+    expect(
+      (
+        await request(app)
+          .patch('/api/v1/organization')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ name: 'Nope' })
+      ).status
+    ).toBe(403);
+    expect(
+      (await request(app).delete('/api/v1/organization').set('Authorization', `Bearer ${adminToken}`)).status
+    ).toBe(403);
+
+    const delOrg = await request(app)
+      .delete('/api/v1/organization')
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(delOrg.status).toBe(200);
+  });
 });

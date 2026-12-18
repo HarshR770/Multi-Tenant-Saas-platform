@@ -1,6 +1,6 @@
-# FlowSuite — Multi-Tenant SaaS Workspace Platform
+# PrismFlow — Multi-Tenant SaaS Workspace Platform
 
-FlowSuite is a production-style, multi-tenant SaaS workspace platform built with React, TypeScript, Express, PostgreSQL (Prisma), Redis (BullMQ), and Stripe (test mode).
+> Implementation of the **FlowSuite Core Module PRD** built with React, TypeScript, Express, PostgreSQL (Prisma), Redis (BullMQ), and Stripe (test mode + sandbox simulator).
 
 ## Features
 - **Authentication & Security**: Bcrypt-hashed passwords, JWT access + rotating refresh tokens, password reset flow, and Redis-backed per-account failed login rate limiting.

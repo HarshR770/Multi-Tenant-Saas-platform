@@ -46,18 +46,18 @@ function UsageCard({
   const nearLimit = limit ? used / limit >= 0.85 : false;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-      <div className="text-xs font-medium uppercase tracking-wider text-slate-500">{title}</div>
+    <div className="bg-white rounded-2xl border border-purple-100 p-5 shadow-sm">
+      <div className="text-xs font-semibold uppercase tracking-wider text-purple-600/80">{title}</div>
       <div className="mt-2 flex items-baseline gap-2">
         <span className="text-2xl font-bold text-slate-900">{used.toLocaleString()}</span>
         <span className="text-sm text-slate-500">
           / {limit === null ? 'Unlimited' : limit.toLocaleString()}
         </span>
       </div>
-      <div className="mt-3 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+      <div className="mt-3 h-2 w-full rounded-full bg-purple-100/70 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all ${
-            nearLimit ? 'bg-amber-500' : 'bg-indigo-600'
+            nearLimit ? 'bg-amber-500' : 'bg-gradient-to-r from-purple-600 to-violet-600'
           }`}
           style={{ width: `${pct}%` }}
         />
@@ -83,8 +83,8 @@ export function DashboardPage() {
 
   const chartData = analytics
     ? [
-        { name: 'To Do', count: analytics.tasksByStatus.TODO, color: '#64748b' },
-        { name: 'In Progress', count: analytics.tasksByStatus.IN_PROGRESS, color: '#4f46e5' },
+        { name: 'To Do', count: analytics.tasksByStatus.TODO, color: '#94a3b8' },
+        { name: 'In Progress', count: analytics.tasksByStatus.IN_PROGRESS, color: '#7c3aed' },
         { name: 'Done', count: analytics.tasksByStatus.DONE, color: '#10b981' },
       ]
     : [];
@@ -101,7 +101,7 @@ export function DashboardPage() {
         {user?.role === 'OWNER' && (
           <Link
             to="/billing"
-            className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700 transition shadow-sm"
           >
             Manage Plan ({orgData?.plan.name || 'Free'})
           </Link>
@@ -126,7 +126,7 @@ export function DashboardPage() {
 
       {canViewAnalytics ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div className="bg-white rounded-2xl border border-purple-100 p-6 shadow-sm">
             <h2 className="text-base font-semibold text-slate-900 mb-4">Task Status Distribution</h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -134,7 +134,7 @@ export function DashboardPage() {
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                  <Bar dataKey="count" radius={[8, 8, 0, 0]}>
                     {chartData.map((entry) => (
                       <Cell key={entry.name} fill={entry.color} />
                     ))}
@@ -144,15 +144,15 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div className="bg-white rounded-2xl border border-purple-100 p-6 shadow-sm flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <Sparkles className="h-4 w-4 text-purple-600" />
                   Advanced Analytics
                 </h2>
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
-                  Entitlement: ADVANCED_ANALYTICS
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 font-medium border border-purple-200">
+                  ADVANCED_ANALYTICS
                 </span>
               </div>
 
@@ -162,10 +162,10 @@ export function DashboardPage() {
                   {analytics.advancedMetrics?.tasksByPriority.map((item) => (
                     <div
                       key={item.priority}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-lg bg-slate-50 border border-slate-200"
+                      className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-purple-50/60 border border-purple-100"
                     >
                       <span className="text-sm font-medium text-slate-700">{item.priority}</span>
-                      <span className="text-sm font-bold text-indigo-600">{item.count} tasks</span>
+                      <span className="text-sm font-bold text-purple-700">{item.count} tasks</span>
                     </div>
                   ))}
                   {(!analytics.advancedMetrics?.tasksByPriority ||
@@ -174,19 +174,19 @@ export function DashboardPage() {
                   )}
                 </div>
               ) : (
-                <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                  <Lock className="h-7 w-7 text-slate-400 mx-auto mb-2" />
+                <div className="mt-6 rounded-xl border border-dashed border-purple-200 bg-purple-50/40 p-6 text-center">
+                  <Lock className="h-7 w-7 text-purple-400 mx-auto mb-2" />
                   <div className="font-semibold text-sm text-slate-800">
                     Advanced Analytics Locked
                   </div>
                   <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
                     Your current plan does not grant the ADVANCED_ANALYTICS entitlement. Upgrade to
-                    Professional to unlock priority & velocity breakdowns.
+                    Professional to unlock priority &amp; velocity breakdowns.
                   </p>
                   {user?.role === 'OWNER' && (
                     <Link
                       to="/billing"
-                      className="inline-block mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700"
+                      className="inline-block mt-4 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-xs font-semibold hover:from-purple-700 hover:to-violet-700"
                     >
                       View Upgrade Options
                     </Link>
@@ -197,7 +197,7 @@ export function DashboardPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
+        <div className="bg-white rounded-2xl border border-purple-100 p-6">
           <h2 className="text-base font-semibold text-slate-900">Your Workspace</h2>
           <p className="text-sm text-slate-600 mt-1">
             Use the Projects and Tasks tabs to view your assigned projects and update your task statuses.

@@ -358,8 +358,8 @@ router.post('/accept-invite', validateBody(acceptInviteSchema), async (req, res,
       );
     }
 
-    // Re-verify seat limit before accepting
-    await assertSeatLimitAvailable(invite.organizationId);
+    // Re-verify seat limit before accepting (excluding this invitation's own reserved slot)
+    await assertSeatLimitAvailable(invite.organizationId, invite.id);
 
     const passwordHash = await bcrypt.hash(password, 10);
 

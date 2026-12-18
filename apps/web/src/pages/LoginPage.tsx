@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../lib/api';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface LoginForm {
   email: string;
@@ -10,7 +11,7 @@ interface LoginForm {
 }
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const {
@@ -18,6 +19,10 @@ export function LoginPage() {
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<LoginForm>();
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
 
   const onSubmit = async (data: LoginForm) => {
     setError(null);
@@ -30,14 +35,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-violet-100 px-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg shadow-purple-950/5 border border-purple-100 p-8">
         <div className="mb-6">
-          <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center mb-4">
-            FS
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Sign in to FlowSuite</h1>
-          <p className="text-sm text-slate-500 mt-1">Access your organization workspace</p>
+          <BrandLogo />
+          <h1 className="text-2xl font-bold text-slate-900 mt-5">Sign in to your workspace</h1>
+          <p className="text-sm text-slate-500 mt-1">Manage teams, projects, and subscriptions</p>
         </div>
 
         {error && (
@@ -54,14 +57,14 @@ export function LoginPage() {
               required
               {...register('email')}
               placeholder="alex@acme.io"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-sm font-medium text-slate-700">Password</label>
-              <Link to="/forgot-password" className="text-xs text-indigo-600 hover:underline">
+              <Link to="/forgot-password" className="text-xs text-purple-600 hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -70,14 +73,14 @@ export function LoginPage() {
               required
               {...register('password')}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-60 transition"
+            className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700 disabled:opacity-60 transition shadow-sm"
           >
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
@@ -85,7 +88,7 @@ export function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Need a new workspace?{' '}
-          <Link to="/register" className="text-indigo-600 font-medium hover:underline">
+          <Link to="/register" className="text-purple-600 font-medium hover:underline">
             Create organization
           </Link>
         </p>

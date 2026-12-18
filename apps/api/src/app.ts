@@ -20,7 +20,12 @@ import billingRoutes, { stripeWebhookHandler } from './routes/billing.routes.js'
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      // Allow Swagger UI inline scripts/styles on /api/docs
+      contentSecurityPolicy: false,
+    })
+  );
   app.use(
     cors({
       origin: env.appUrl,

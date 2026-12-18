@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../lib/api';
+import { BrandLogo } from '../components/BrandLogo';
 
 export function AcceptInvitePage() {
   const [searchParams] = useSearchParams();
@@ -28,9 +29,10 @@ export function AcceptInvitePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <h1 className="text-2xl font-bold text-slate-900 mb-1">Accept Team Invitation</h1>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-violet-100 px-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg shadow-purple-950/5 border border-purple-100 p-8">
+        <BrandLogo />
+        <h1 className="text-2xl font-bold text-slate-900 mt-5 mb-1">Accept Team Invitation</h1>
         <p className="text-sm text-slate-500 mb-6">
           Create your account to join the inviting organization.
         </p>
@@ -49,7 +51,7 @@ export function AcceptInvitePage() {
               required
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
           <div>
@@ -61,7 +63,7 @@ export function AcceptInvitePage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Sam Patel"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
           <div>
@@ -73,13 +75,13 @@ export function AcceptInvitePage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+            className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-violet-700"
           >
             {loading ? 'Joining...' : 'Join Organization'}
           </button>

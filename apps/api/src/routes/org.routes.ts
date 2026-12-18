@@ -91,7 +91,16 @@ router.patch('/', requireRole(Role.OWNER), validateBody(updateOrgSchema), async 
 router.delete('/', requireRole(Role.OWNER), async (req, res, next) => {
   try {
     const auth = req.auth!;
-    await prisma.organization.delete({ where: { id: auth.organizationId } });
+    const memberships = await prisma.membership.findMany({
+      where: { organizationId: auth.organizationId },
+      select: { userId: true },
+    });
+    const userIds = memberships.map((m) => m.userId);
+
+    await prisma.$transaction([
+      prisma.organization.delete({ where: { id: auth.organizationId } }),
+      prisma.user.deleteMany({ where: { id: { in: userIds } } }),
+    ]);
     res.json({ message: 'Organization and all tenant data have been deleted' });
   } catch (err) {
     next(err);
