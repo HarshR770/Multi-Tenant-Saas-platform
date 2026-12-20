@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export function BrandLogo({
   variant = 'light',
   subtitle = 'Multi-Tenant Workspace',
@@ -5,6 +7,10 @@ export function BrandLogo({
   variant?: 'light' | 'dark';
   subtitle?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const bgId = `zt-bg-${uid}`;
+  const shineId = `zt-shine-${uid}`;
+
   const titleColor = variant === 'dark' ? 'text-white' : 'text-slate-900';
   const subColor = variant === 'dark' ? 'text-fuchsia-200/80' : 'text-purple-700/75';
 
@@ -18,18 +24,21 @@ export function BrandLogo({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="zt-logo-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+          <linearGradient id={bgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#9333EA" />
             <stop offset="55%" stopColor="#7C3AED" />
             <stop offset="100%" stopColor="#C026D3" />
           </linearGradient>
-          <linearGradient id="zt-logo-shine" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+          <linearGradient id={shineId} x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="100%" stopColor="#F3E8FF" />
           </linearGradient>
         </defs>
-        <rect width="64" height="64" rx="16" fill="url(#zt-logo-bg)" />
-        <path d="M18 18H46L41 26H29.5L46 46H18L23 38H34.5L18 18Z" fill="url(#zt-logo-shine)" />
+        <rect width="64" height="64" rx="16" fill={`url(#${bgId})`} />
+        <path
+          d="M18 18H46L41 26H29.5L46 46H18L23 38H34.5L18 18Z"
+          fill={`url(#${shineId})`}
+        />
         <circle cx="47" cy="18" r="3.5" fill="#F0ABFC" />
       </svg>
       <div>

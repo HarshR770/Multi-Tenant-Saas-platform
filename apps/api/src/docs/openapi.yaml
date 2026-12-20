@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: FlowSuite Multi-Tenant SaaS API
+  title: Zentra Multi-Tenant SaaS API (FlowSuite Core)
   version: 1.0.0
   description: |
-    Core REST API for FlowSuite, a multi-tenant SaaS workspace platform with strict
+    Core REST API for Zentra (FlowSuite Core PRD), a multi-tenant SaaS workspace platform with strict
     organization-level data isolation, RBAC (Owner, Admin, Manager, Member),
     entitlement-based plan limits, Redis usage counters, and Stripe test-mode billing.
 servers:

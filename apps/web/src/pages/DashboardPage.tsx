@@ -95,7 +95,8 @@ export function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Workspace Overview</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Monitor plan limits, team seats, and project execution for {orgData?.organization.name}
+            Monitor plan limits, team seats, and project execution{' '}
+            {orgData?.organization.name ? `for ${orgData.organization.name}` : 'across your workspace'}
           </p>
         </div>
         {user?.role === 'OWNER' && (

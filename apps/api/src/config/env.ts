@@ -9,8 +9,15 @@ export const env = {
     process.env.DATABASE_URL ||
     'postgresql://flowsuite:flowsuite_dev_password@localhost:5432/flowsuite?schema=public',
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
-  appUrl: process.env.APP_URL || 'http://localhost:5173',
-  apiUrl: process.env.API_URL || 'http://localhost:4000',
+  appUrl: (process.env.APP_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim()
+    .replace(/\/+$/, ''),
+  allowedOrigins: (process.env.APP_URL || 'http://localhost:5173')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+  apiUrl: (process.env.API_URL || 'http://localhost:4000').trim().replace(/\/+$/, ''),
   jwtAccessSecret:
     process.env.JWT_ACCESS_SECRET || 'dev_access_secret_change_me_in_production_32chars',
   jwtRefreshSecret:

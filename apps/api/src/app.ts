@@ -28,7 +28,14 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: env.appUrl,
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (env.allowedOrigins.includes(normalized)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
+      },
       credentials: true,
     })
   );
@@ -57,7 +64,9 @@ export function createApp() {
   });
 
   // OpenAPI / Swagger Documentation
-  const openApiPath = path.resolve(__dirname, 'docs/openapi.yaml');
+  const distOpenApi = path.resolve(__dirname, 'docs/openapi.yaml');
+  const srcOpenApi = path.resolve(process.cwd(), 'src/docs/openapi.yaml');
+  const openApiPath = fs.existsSync(distOpenApi) ? distOpenApi : srcOpenApi;
   if (fs.existsSync(openApiPath)) {
     const spec = yaml.load(fs.readFileSync(openApiPath, 'utf8')) as Record<string, unknown>;
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(spec));

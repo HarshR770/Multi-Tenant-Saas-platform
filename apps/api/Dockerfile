@@ -21,11 +21,11 @@ COPY package*.json ./
 RUN npm install --omit=dev
 
 COPY prisma ./prisma
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 
 COPY --from=builder /app/dist ./dist
 COPY src/docs/openapi.yaml ./dist/docs/openapi.yaml
 
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts && node dist/server.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma db push --accept-data-loss && ./node_modules/.bin/tsx prisma/seed.ts && node dist/server.js"]
